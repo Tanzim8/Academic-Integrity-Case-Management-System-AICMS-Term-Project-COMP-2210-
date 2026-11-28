@@ -15,11 +15,14 @@ namespace AICMS_GUI
 
         private int currentCaseId;
 
+        private string studentId = "";
+
         private enum FormMode
         {
             Create,
             View,
-            Update
+            Update,
+            StudentUpdate
         }
 
         private FormMode currentMode = FormMode.Create;
@@ -42,28 +45,69 @@ namespace AICMS_GUI
             txtFacultyName.ReadOnly = true;
         }
 
-        public CreateCaseForm(int caseId, bool isReadOnly, string userId=" ")
+        //public CreateCaseForm(int caseId, bool isReadOnly, string userId=" ", bool isStudent=false)
+        //    : this()
+        //{
+        //    currentCaseId = caseId;
+        //    facultyId = userId;
+
+        //    currentMode = isReadOnly ? FormMode.View : FormMode.Update;
+
+        //    if (currentMode == FormMode.View)
+        //    {
+        //        this.Text = "View Case Details";
+        //        btnSaveCase.Visible = false;
+        //        btnCancel.Text = "Close";
+        //    }
+        //    else
+        //    {
+        //        this.Text = "Update Case Details";
+        //        btnSaveCase.Text = "Update Case";
+
+        //    }
+        //    this.Load += async (sender, e) => await LoadCaseDetails();
+        //}
+
+        public CreateCaseForm(
+            int caseId,
+            bool isReadOnly,
+            string userId = "",
+            bool isStudent = false)
             : this()
-        {
-            currentCaseId = caseId;
-            facultyId = userId;
+                {
+                    currentCaseId = caseId;
 
-            currentMode = isReadOnly ? FormMode.View : FormMode.Update;
+                    if (isStudent)
+                    {
+                        studentId = userId;
+                    }
+                    else
+                    {
+                        facultyId = userId;
+                    }
 
-            if (currentMode == FormMode.View)
-            {
-                this.Text = "View Case Details";
-                btnSaveCase.Visible = false;
-                btnCancel.Text = "Close";
-            }
-            else
-            {
-                this.Text = "Update Case Details";
-                btnSaveCase.Text = "Update Case";
+                    if (isReadOnly)
+                    {
+                        currentMode = FormMode.View;
+                        this.Text = "View Case Details";
 
-            }
-            this.Load += async (sender, e) => await LoadCaseDetails();
-        }
+                        btnSaveCase.Visible = false;
+                        btnCancel.Text = "Close";
+                    }
+                    else
+                    {
+                        currentMode = isStudent
+                            ? FormMode.StudentUpdate
+                            : FormMode.Update;
+
+                        this.Text = "Update Case Details";
+
+                        btnSaveCase.Text = "Update Case";
+                        btnSaveCase.Enabled = false;
+                    }
+
+                    this.Load += async (sender, e) => await LoadCaseDetails();
+                }
 
         private async Task LoadCaseDetails()
         {
@@ -149,6 +193,13 @@ namespace AICMS_GUI
                     {
                         ConfigureUpdateMode();
                         btnSaveCase.Enabled = true;
+                    }else if(currentMode == FormMode.Update)
+                    {
+                        ConfigureStudentUpdateMode();
+                        btnSaveCase.Enabled = true;
+                    }else if(currentMode == FormMode.StudentUpdate)
+                    {
+                        ConfigureStudentUpdateMode();
                     }
                 }
                 else
@@ -371,6 +422,30 @@ namespace AICMS_GUI
             txtStudentComments.ReadOnly = true;
         }
 
+        private void ConfigureStudentUpdateMode()
+        {
+            // Make everything read-only first
+            SetReadOnlyMode(this);
+
+            // Enable student acknowledgement fields
+            txtStudentAckName.ReadOnly = false;
+            chkEvidenceReviewed.Enabled = true;
+            txtMyTruEmail.ReadOnly = false;
+            txtStudentSignature.ReadOnly = false;
+            dtpStudentSignatureDate.Enabled = true;
+
+            // Enable student comments
+            txtStudentComments.ReadOnly = false;
+
+            // Configure buttons
+            btnSaveCase.Visible = true;
+            btnSaveCase.Enabled = true;
+            btnSaveCase.Text = "Update Case";
+
+            btnCancel.Enabled = true;
+            btnCancel.Text = "Cancel";
+        }
+
         private void btnCancel_Click(object? sender, EventArgs e)
         {
             this.Close();
@@ -397,21 +472,32 @@ namespace AICMS_GUI
 
         private async void btnSaveCase_Click(object? sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtStudentId.Text) ||
-                string.IsNullOrWhiteSpace(txtCourse.Text) ||
-                string.IsNullOrWhiteSpace(txtTerm.Text) ||
-                string.IsNullOrWhiteSpace(txtAssignment.Text) ||
-                string.IsNullOrWhiteSpace(txtViolation.Text))
+            if (currentMode == FormMode.StudentUpdate)
             {
-                MessageBox.Show("Please complete the required faculty report fields.");
-                tabControl1.SelectedTab = tabFaculty;
-                return;
+                if (string.IsNullOrWhiteSpace(studentId))
+                {
+                    MessageBox.Show("Student account was not identified.");
+                    return;
+                }
             }
-
-            if (string.IsNullOrWhiteSpace(facultyId))
+            else
             {
-                MessageBox.Show("Faculty account was not identified.");
-                return;
+                if (string.IsNullOrWhiteSpace(txtStudentId.Text) ||
+                    string.IsNullOrWhiteSpace(txtCourse.Text) ||
+                    string.IsNullOrWhiteSpace(txtTerm.Text) ||
+                    string.IsNullOrWhiteSpace(txtAssignment.Text) ||
+                    string.IsNullOrWhiteSpace(txtViolation.Text))
+                {
+                    MessageBox.Show("Please complete the required faculty report fields.");
+                    tabControl1.SelectedTab = tabFaculty;
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(facultyId))
+                {
+                    MessageBox.Show("Faculty account was not identified.");
+                    return;
+                }
             }
 
             var caseInfo = new
@@ -487,7 +573,17 @@ namespace AICMS_GUI
 
             string request;
 
-            if (currentMode == FormMode.Update)
+            if (currentMode == FormMode.StudentUpdate)
+            {
+                request = JsonSerializer.Serialize(new
+                {
+                    action = "update_student_case",
+                    case_id = currentCaseId,
+                    student_id = studentId,
+                    case_info = caseInfo
+                });
+            }
+            else if (currentMode == FormMode.Update)
             {
                 request = JsonSerializer.Serialize(new
                 {
@@ -574,26 +670,10 @@ namespace AICMS_GUI
                 string message = result.RootElement
                     .GetProperty("message").GetString() ?? "";
 
-                //if (success)
-                //{
-                //    int caseId = result.RootElement
-                //        .GetProperty("case_id").GetInt32();
-
-                //    MessageBox.Show(
-                //        "Case created successfully!\nCase ID: " + caseId
-                //    );
-
-                //    this.DialogResult = DialogResult.OK;
-                //    this.Close();
-                //}
-                //else
-                //{
-                //    MessageBox.Show(message);
-                //}
 
                 if (success)
                 {
-                    if (currentMode == FormMode.Update)
+                    if (currentMode == FormMode.Update || currentMode == FormMode.StudentUpdate)
                     {
                         MessageBox.Show("Case updated successfully!");
                     }

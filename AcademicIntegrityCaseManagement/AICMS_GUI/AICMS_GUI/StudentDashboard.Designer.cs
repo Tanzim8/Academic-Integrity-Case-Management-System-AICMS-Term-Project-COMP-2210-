@@ -36,6 +36,7 @@
             dvgCases = new DataGridView();
             btnRefresh = new Button();
             btnViewDetails = new Button();
+            btnUpdateCase = new Button();
             ((System.ComponentModel.ISupportInitialize)dvgCases).BeginInit();
             SuspendLayout();
             // 
@@ -111,7 +112,7 @@
             // 
             // btnViewDetails
             // 
-            btnViewDetails.Location = new Point(661, 445);
+            btnViewDetails.Location = new Point(586, 443);
             btnViewDetails.Name = "btnViewDetails";
             btnViewDetails.Size = new Size(75, 43);
             btnViewDetails.TabIndex = 7;
@@ -119,11 +120,21 @@
             btnViewDetails.UseVisualStyleBackColor = true;
             btnViewDetails.Click += btnViewDetails_Click;
             // 
+            // btnUpdateCase
+            // 
+            btnUpdateCase.Location = new Point(667, 443);
+            btnUpdateCase.Name = "btnUpdateCase";
+            btnUpdateCase.Size = new Size(69, 43);
+            btnUpdateCase.TabIndex = 8;
+            btnUpdateCase.Text = "Update Case";
+            btnUpdateCase.UseVisualStyleBackColor = true;
+            // 
             // StudentDashboard
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(771, 561);
+            Controls.Add(btnUpdateCase);
             Controls.Add(btnViewDetails);
             Controls.Add(btnRefresh);
             Controls.Add(dvgCases);
@@ -151,5 +162,6 @@
         private DataGridView dvgCases;
         private Button btnRefresh;
         private Button btnViewDetails;
+        private Button btnUpdateCase;
     }
 }
