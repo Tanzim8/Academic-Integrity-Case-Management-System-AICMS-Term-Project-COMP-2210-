@@ -28,6 +28,10 @@
             btnDeleteCase = new Button();
             btnRefresh = new Button();
             btnLogout = new Button();
+            lblSearchBy = new Label();
+            cmbSearchBy = new ComboBox();
+            txtSearchValue = new TextBox();
+            btnSearch = new Button();
             ((System.ComponentModel.ISupportInitialize)dvgCases).BeginInit();
             SuspendLayout();
             // 
@@ -44,7 +48,7 @@
             // lblWelcome
             // 
             lblWelcome.AutoSize = true;
-            lblWelcome.Location = new Point(38, 82);
+            lblWelcome.Location = new Point(38, 78);
             lblWelcome.Name = "lblWelcome";
             lblWelcome.Size = new Size(57, 15);
             lblWelcome.TabIndex = 1;
@@ -53,7 +57,7 @@
             // lblCases
             // 
             lblCases.AutoSize = true;
-            lblCases.Location = new Point(38, 120);
+            lblCases.Location = new Point(38, 106);
             lblCases.Name = "lblCases";
             lblCases.Size = new Size(140, 15);
             lblCases.TabIndex = 2;
@@ -112,7 +116,7 @@
             // 
             // btnRefresh
             // 
-            btnRefresh.Location = new Point(660, 112);
+            btnRefresh.Location = new Point(660, 98);
             btnRefresh.Name = "btnRefresh";
             btnRefresh.Size = new Size(75, 23);
             btnRefresh.TabIndex = 8;
@@ -128,11 +132,48 @@
             btnLogout.Text = "Logout";
             btnLogout.UseVisualStyleBackColor = true;
             // 
+            // lblSearchBy
+            // 
+            lblSearchBy.AutoSize = true;
+            lblSearchBy.Location = new Point(38, 134);
+            lblSearchBy.Name = "lblSearchBy";
+            lblSearchBy.Size = new Size(64, 15);
+            lblSearchBy.TabIndex = 10;
+            lblSearchBy.Text = "Search By: ";
+            // 
+            // cmbSearchBy
+            // 
+            cmbSearchBy.FormattingEnabled = true;
+            cmbSearchBy.Location = new Point(108, 131);
+            cmbSearchBy.Name = "cmbSearchBy";
+            cmbSearchBy.Size = new Size(273, 23);
+            cmbSearchBy.TabIndex = 11;
+            // 
+            // txtSearchValue
+            // 
+            txtSearchValue.Location = new Point(387, 131);
+            txtSearchValue.Name = "txtSearchValue";
+            txtSearchValue.Size = new Size(253, 23);
+            txtSearchValue.TabIndex = 12;
+            // 
+            // btnSearch
+            // 
+            btnSearch.Location = new Point(660, 131);
+            btnSearch.Name = "btnSearch";
+            btnSearch.Size = new Size(75, 23);
+            btnSearch.TabIndex = 13;
+            btnSearch.Text = "Search";
+            btnSearch.UseVisualStyleBackColor = true;
+            // 
             // FacultyDashboard
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(btnSearch);
+            Controls.Add(txtSearchValue);
+            Controls.Add(cmbSearchBy);
+            Controls.Add(lblSearchBy);
             Controls.Add(btnLogout);
             Controls.Add(btnRefresh);
             Controls.Add(btnDeleteCase);
@@ -165,5 +206,9 @@
         private Button btnDeleteCase;
         private Button btnRefresh;
         private Button btnLogout;
+        private Label lblSearchBy;
+        private ComboBox cmbSearchBy;
+        private TextBox txtSearchValue;
+        private Button btnSearch;
     }
 }

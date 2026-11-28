@@ -21,6 +21,18 @@ namespace AICMS_GUI
 
             lblWelcome.Text = "Welcome, " + facultyName + "!";
 
+            cmbSearchBy.Items.AddRange(new object[]
+            {
+                "Case ID",
+                "Student Name",
+                "Student Number",
+                "Faculty Name"
+            });
+
+            cmbSearchBy.SelectedIndex = 0;
+
+            btnSearch.Click += btnSearch_Click;
+
             btnLogout.Click += btnLogout_Click;
             btnRefresh.Click += btnRefresh_Click;
             btnCreateCase.Click += btnCreateCase_Click;
@@ -37,9 +49,10 @@ namespace AICMS_GUI
             form.ShowDialog();
         }
 
-        private async Task LoadFacultyCases()
+        private async Task LoadFacultyCases(string? field = null, string? value = null)
         {
             btnRefresh.Enabled = false;
+            btnSearch.Enabled = false;
 
             try
             {
@@ -81,11 +94,31 @@ namespace AICMS_GUI
 
                 using Process process = Process.Start(psi)!;
 
-                string request = JsonSerializer.Serialize(new
+                //string request = JsonSerializer.Serialize(new
+                //{
+                //    action = "faculty_cases",
+                //    faculty_id = facultyId
+                //});
+                string request;
+
+                if (field != null && value != null)
                 {
-                    action = "faculty_cases",
-                    faculty_id = facultyId
-                });
+                    request = JsonSerializer.Serialize(new
+                    {
+                        action = "search_cases",
+                        faculty_id = facultyId,
+                        field = field,
+                        value = value
+                    });
+                }
+                else
+                {
+                    request = JsonSerializer.Serialize(new
+                    {
+                        action = "faculty_cases",
+                        faculty_id = facultyId
+                    });
+                }
 
                 await process.StandardInput.WriteLineAsync(request);
                 process.StandardInput.Close();
@@ -148,6 +181,7 @@ namespace AICMS_GUI
             finally
             {
                 btnRefresh.Enabled = true;
+                btnSearch.Enabled = true;
             }
         }
 
@@ -259,6 +293,28 @@ namespace AICMS_GUI
             }
 
             await DeleteCase(caseId);
+        }
+
+        private async void btnSearch_Click(object? sender, EventArgs e)
+        {
+            string value = txtSearchValue.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                MessageBox.Show("Please enter a search value.");
+                return;
+            }
+
+            string field = cmbSearchBy.SelectedIndex switch
+            {
+                0 => "case_id",
+                1 => "student_name",
+                2 => "student_id",
+                3 => "faculty_name",
+                _ => "case_id"
+            };
+
+            await LoadFacultyCases(field, value);
         }
 
         private async Task DeleteCase(int caseId)
