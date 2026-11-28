@@ -2,7 +2,7 @@ import json
 import sys
 import sqlite3
 
-from services.records import (login_user, register_user, search_student_cases, search_faculty_cases, create_ed_case, get_full_case, update_full_case)
+from services.records import (login_user, register_user, search_student_cases, search_faculty_cases, create_ed_case, get_full_case, update_full_case, delete_ed_case)
 
 def main():
 	try: 
@@ -137,6 +137,8 @@ def main():
 			faculty_id = request.get("faculty_id")
 			case_info = request.get("case_info")
 
+			updated = update_full_case(case_id, faculty_id, case_info)
+
 			if updated: 
 				response = {
 					"success": True,
@@ -145,18 +147,44 @@ def main():
 			else:
 				response = {
 					"success": False,
-					"message": "Case not found or access denied."
+					"message": "Case not found"
+				}
+
+		elif request.get("action") == "delete_case":
+			case_id = request.get("case_id")
+			faculty_id = request.get("faculty_id")
+
+			deleted = delete_ed_case(case_id, faculty_id)
+
+			if deleted:
+				response ={
+					"success": True,
+					"message": "Case deleted successfully!"
+				}
+			else:
+				response = {
+					"success": False,
+					"message": "Case not found or unauthorized to delete."
 				}
 		else:
 			response = {
 				"success": False,
 				"message": "Unknown action."
 			}
-	except Exception: 
+
+	except Exception as e: 
+		print(str(e), file=sys.stderr)
 		response = {
 			"success":False,
 			"message": "Unable to process request."
 		}
+
+	#except Exception as e: 
+			#response = {
+			#"success": False,
+			#"message": f"An error occurred: {str(e)}"
+		#}
+
 	print(json.dumps(response))
 
 if __name__ == "__main__":

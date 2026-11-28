@@ -25,6 +25,8 @@ namespace AICMS_GUI
             btnRefresh.Click += btnRefresh_Click;
             btnCreateCase.Click += btnCreateCase_Click;
             btnViewDetails.Click += btnViewDetails_Click;
+            btnUpdateCase.Click += btnUpdateCase_Click;
+            btnDeleteCase.Click += btnDeleteCase_Click;
 
             Load += FacultyDashboard_Load;
         }
@@ -172,26 +174,6 @@ namespace AICMS_GUI
         {
         }
 
-        //private void btnViewDetails_Click(object? sender, EventArgs e)
-        //{
-        //    if (dvgCases.SelectedRows.Count > 0)
-        //    {
-        //        DataGridViewRow row = dvgCases.SelectedRows[0];
-
-        //        string caseId = row.Cells[0].Value.ToString() ?? "";
-        //        string term = row.Cells[2].Value.ToString() ?? "";
-        //        string assignment = row.Cells[3].Value.ToString() ?? "";
-        //        string violation = row.Cells[4].Value.ToString() ?? "";
-        //        string date = row.Cells[5].Value.ToString() ?? "";
-
-        //        CaseDetailsForm detailsForm = new CaseDetailsForm(caseId, term, assignment, date, violation);
-        //        detailsForm.Show();
-        //    }
-        //    else
-        //    {
-        //        MessageBox.Show("Please select a case to view details.");
-        //    }
-        //}
 
         private void btnViewDetails_Click(object? sender, EventArgs e)
         {
@@ -213,6 +195,156 @@ namespace AICMS_GUI
             else
             {
                 MessageBox.Show("Please select a case to view details.");
+            }
+        }
+
+        private async void btnUpdateCase_Click(object? sender, EventArgs e)
+        {
+            if (dvgCases.SelectedRows.Count > 0)
+            {
+                DataGridViewRow row = dvgCases.SelectedRows[0];
+
+                if (int.TryParse(row.Cells[0].Value?.ToString(), out int caseId))
+                {
+                    using CreateCaseForm updateForm =
+                        new CreateCaseForm(caseId, false, facultyId);
+
+                    //updateForm.ShowDialog();
+                    if(updateForm.ShowDialog() == DialogResult.OK)
+                    {
+                        // Handle successful update
+                        await LoadFacultyCases();
+                    }
+                }
+                else
+                {
+                    MessageBox.Show("Invalid Case ID.");
+                }
+            }
+            else
+            {
+                MessageBox.Show("Please select a case to update.");
+            }
+        }
+
+
+        private async void btnDeleteCase_Click(object? sender, EventArgs e)
+        {
+            if (dvgCases.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Please select a case to delete.");
+                return;
+            }
+
+            DataGridViewRow row = dvgCases.SelectedRows[0];
+
+            if (!int.TryParse(row.Cells[0].Value?.ToString(), out int caseId))
+            {
+                MessageBox.Show("Invalid Case ID.");
+                return;
+            }
+
+            DialogResult confirmation = MessageBox.Show(
+                "Are you sure you want to delete Case " + caseId +
+                "?\nThis action cannot be undone.",
+                "Confirm Deletion",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2
+            );
+
+            if (confirmation != DialogResult.Yes)
+            {
+                return;
+            }
+
+            await DeleteCase(caseId);
+        }
+
+        private async Task DeleteCase(int caseId)
+        {
+            string request = JsonSerializer.Serialize(new
+            {
+                action = "delete_case",
+                case_id = caseId,
+                faculty_id = facultyId
+            });
+
+            btnDeleteCase.Enabled = false;
+
+            try
+            {
+                string backendPath = Path.GetFullPath(
+                    Path.Combine(
+                        AppContext.BaseDirectory,
+                        "..", "..", "..", "..", ".."
+                    )
+                );
+
+                string pythonPath = Path.Combine(
+                    Environment.GetFolderPath(
+                        Environment.SpecialFolder.LocalApplicationData),
+                    "Programs", "Python", "Python314", "python.exe"
+                );
+
+                if (!File.Exists(pythonPath))
+                {
+                    pythonPath = @"C:\Python314\python.exe";
+                }
+
+                ProcessStartInfo psi = new ProcessStartInfo();
+
+                psi.FileName = pythonPath;
+                psi.Arguments = "bridge.py";
+                psi.WorkingDirectory = backendPath;
+
+                psi.UseShellExecute = false;
+                psi.RedirectStandardInput = true;
+                psi.RedirectStandardOutput = true;
+                psi.RedirectStandardError = true;
+                psi.CreateNoWindow = true;
+
+                using Process process = Process.Start(psi)!;
+
+                var outputTask = process.StandardOutput.ReadToEndAsync();
+                var errorTask = process.StandardError.ReadToEndAsync();
+
+                await process.StandardInput.WriteLineAsync(request);
+                process.StandardInput.Close();
+
+                await process.WaitForExitAsync();
+
+                string response = await outputTask;
+                string error = await errorTask;
+
+                if (process.ExitCode != 0)
+                {
+                    MessageBox.Show("Python error: " + error);
+                    return;
+                }
+
+                using JsonDocument result = JsonDocument.Parse(response);
+
+                bool success = result.RootElement
+                    .GetProperty("success").GetBoolean();
+
+                string message = result.RootElement
+                    .GetProperty("message").GetString() ?? "";
+
+                MessageBox.Show(message);
+
+                if (success)
+                {
+                    await LoadFacultyCases();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error: " + ex.Message);
+            }
+            finally
+            {
+                btnDeleteCase.Enabled = true;
             }
         }
     }

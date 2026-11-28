@@ -440,32 +440,47 @@ def update_ed_comments(case_id, field, new_value):
     connection.close()
     return updated
 
-def delete_ed_case(case_id):
+def delete_ed_case(case_id, faculty_id):
     connection = sqlite3.connect("data/cases.db")
     cursor = connection.cursor()
 
-    cursor.execute(
-        "DELETE FROM ed_case_comments WHERE case_id = ?",(case_id,)
-    )
-    cursor.execute(
-    "DELETE FROM ed_case_acknowledgements WHERE case_id = ?",
-    (case_id,)
-)
+    try:
+        
+        cursor.execute(
+            """
+            SELECT case_id FROM ed_case_info
+            WHERE case_id = ? AND faculty_id = ?
+            """,
+            (case_id, faculty_id)
+        )
+        if cursor.fetchone() is None:
+            return False
 
-    cursor.execute(
-    "DELETE FROM ed_case_reviews WHERE case_id = ?",
-    (case_id,)
-)
-    cursor.execute(
-        "DELETE FROM ed_case_info WHERE case_id = ?",(case_id,))
+        cursor.execute(
+            "DELETE FROM ed_case_comments WHERE case_id = ?",(case_id, )
+        )
+        cursor.execute(
+        "DELETE FROM ed_case_acknowledgements WHERE case_id = ?",
+        (case_id,)
+        )
 
-    deleted = cursor.rowcount > 0
+        cursor.execute(
+        "DELETE FROM ed_case_reviews WHERE case_id = ?",
+        (case_id,)
+        )
+        cursor.execute(
+            "DELETE FROM ed_case_info WHERE case_id = ?",(case_id,))
+
+        deleted = cursor.rowcount > 0
 
 
-    connection.commit()
-    connection.close()
-
-    return deleted
+        connection.commit()
+        return deleted
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
 
 def search_student_cases(student_id):
     connection = sqlite3.connect("data/cases.db")

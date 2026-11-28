@@ -42,10 +42,11 @@ namespace AICMS_GUI
             txtFacultyName.ReadOnly = true;
         }
 
-        public CreateCaseForm(int caseId, bool isReadOnly)
+        public CreateCaseForm(int caseId, bool isReadOnly, string userId=" ")
             : this()
         {
             currentCaseId = caseId;
+            facultyId = userId;
 
             currentMode = isReadOnly ? FormMode.View : FormMode.Update;
 
@@ -144,6 +145,10 @@ namespace AICMS_GUI
                     if (currentMode == FormMode.View)
                     {
                         SetReadOnlyMode(this);
+                    }else if(currentMode == FormMode.Update)
+                    {
+                        ConfigureUpdateMode();
+                        btnSaveCase.Enabled = true;
                     }
                 }
                 else
@@ -334,6 +339,38 @@ namespace AICMS_GUI
             }
         }
 
+        private void ConfigureUpdateMode()
+        {
+            txtStudentName.ReadOnly = true;
+            txtStudentId.ReadOnly = true;
+            txtStudentEmail.ReadOnly = true;
+            txtFacultyName.ReadOnly = true;
+
+            // Student Acknowledgement
+            txtStudentAckName.ReadOnly = true;
+            chkEvidenceReviewed.Enabled = false;
+            txtMyTruEmail.ReadOnly = true;
+            txtStudentSignature.ReadOnly = true;
+            dtpStudentSignatureDate.Enabled = false;
+
+            // Chair Review
+            chkChairAgrees.Enabled = false;
+            txtChairName.ReadOnly = true;
+            txtChairComments.ReadOnly = true;
+            txtChairSignature.ReadOnly = true;
+            dtpChairDate.Enabled = false;
+
+            // Dean Review
+            chkDeanAgrees.Enabled = false;
+            txtDeanName.ReadOnly = true;
+            txtDeanComments.ReadOnly = true;
+            txtDeanSignature.ReadOnly = true;
+            dtpDeanDate.Enabled = false;
+
+            // Student Comments
+            txtStudentComments.ReadOnly = true;
+        }
+
         private void btnCancel_Click(object? sender, EventArgs e)
         {
             this.Close();
@@ -442,11 +479,32 @@ namespace AICMS_GUI
                 student_comments = txtStudentComments.Text.Trim()
             };
 
-            string request = JsonSerializer.Serialize(new
+            //string request = JsonSerializer.Serialize(new
+            //{
+            //    action = "create_case",
+            //    case_info = caseInfo
+            //});
+
+            string request;
+
+            if (currentMode == FormMode.Update)
             {
-                action = "create_case",
-                case_info = caseInfo
-            });
+                request = JsonSerializer.Serialize(new
+                {
+                    action = "update_case",
+                    case_id = currentCaseId,
+                    faculty_id = facultyId,
+                    case_info = caseInfo
+                });
+            }
+            else
+            {
+                request = JsonSerializer.Serialize(new
+                {
+                    action = "create_case",
+                    case_info = caseInfo
+                });
+            }
 
             btnSaveCase.Enabled = false;
             btnCancel.Enabled = false;
@@ -516,14 +574,38 @@ namespace AICMS_GUI
                 string message = result.RootElement
                     .GetProperty("message").GetString() ?? "";
 
+                //if (success)
+                //{
+                //    int caseId = result.RootElement
+                //        .GetProperty("case_id").GetInt32();
+
+                //    MessageBox.Show(
+                //        "Case created successfully!\nCase ID: " + caseId
+                //    );
+
+                //    this.DialogResult = DialogResult.OK;
+                //    this.Close();
+                //}
+                //else
+                //{
+                //    MessageBox.Show(message);
+                //}
+
                 if (success)
                 {
-                    int caseId = result.RootElement
-                        .GetProperty("case_id").GetInt32();
+                    if (currentMode == FormMode.Update)
+                    {
+                        MessageBox.Show("Case updated successfully!");
+                    }
+                    else
+                    {
+                        int caseId = result.RootElement
+                            .GetProperty("case_id").GetInt32();
 
-                    MessageBox.Show(
-                        "Case created successfully!\nCase ID: " + caseId
-                    );
+                        MessageBox.Show(
+                            "Case created successfully!\nCase ID: " + caseId
+                        );
+                    }
 
                     this.DialogResult = DialogResult.OK;
                     this.Close();
