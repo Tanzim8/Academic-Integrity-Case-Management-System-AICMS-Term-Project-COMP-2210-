@@ -2,7 +2,7 @@ import json
 import sys
 import sqlite3
 
-from services.records import (login_user, register_user, search_student_cases, search_faculty_cases, create_ed_case, get_full_case, update_full_case, delete_ed_case, update_student_case)
+from services.records import (login_user, register_user, search_student_cases, search_faculty_cases, create_ed_case, get_full_case, update_full_case, delete_ed_case, update_student_case, search_cases)
 
 def main():
 	try: 
@@ -182,6 +182,15 @@ def main():
 					"success": False,
 					"message": "Case not found or unauthorized to update."
 				}
+		elif request.get("action") == "search_cases":
+			faculty_id = request.get("faculty_id")
+			field = request.get("field")
+			value = request.get("value")
+			cases = search_cases(faculty_id, field, value)
+			response = {
+				"success": True,
+				"cases": cases
+			}
 		else:
 			response = {
 				"success": False,

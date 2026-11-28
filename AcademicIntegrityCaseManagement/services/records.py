@@ -705,6 +705,51 @@ def update_student_case(case_id, student_id, case_info):
     finally:
         connection.close()
 
+def search_cases(faculty_id, field, value):
+    connection = sqlite3.connect("data/cases.db")
+    cursor = connection.cursor()
+
+    allowed_fields = {
+        "case_id": "ed_case_info.case_id",
+        "student_name": "student.name",
+        "student_id": "ed_case_info.student_id",
+        "faculty_name": "faculty.name"
+    }
+
+    try:
+        if field not in allowed_fields:
+            return []
+
+        column = allowed_fields[field]
+
+        cursor.execute(
+            f"""
+            SELECT ed_case_info.case_id,
+                   ed_case_info.student_id,
+                   ed_case_info.term,
+                   ed_case_info.assignment_number,
+                   ed_case_info.ed_violation_description,
+                   ed_case_info.violation_date
+
+            FROM ed_case_info
+
+            LEFT JOIN users AS student
+            ON ed_case_info.student_id = student.user_id
+
+            LEFT JOIN users AS faculty
+            ON ed_case_info.faculty_id = faculty.user_id
+
+            WHERE ed_case_info.faculty_id = ?
+            AND {column} LIKE ?
+            """,
+            (faculty_id, f"%{value}%")
+        )
+
+        return cursor.fetchall()
+
+    finally:
+        connection.close()
+
 
 
 
