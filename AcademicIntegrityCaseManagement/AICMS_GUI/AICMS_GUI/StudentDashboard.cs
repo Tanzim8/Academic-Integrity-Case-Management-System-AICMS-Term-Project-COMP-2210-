@@ -158,28 +158,53 @@ namespace AICMS_GUI
             this.Close();
         }
 
-        private void btnViewDetails_Click(object sender, EventArgs e)
+        private void btnViewDetails_Click(object? sender, EventArgs e)
         {
-            if(dvgCases.SelectedRows.Count == 0)
+            if (dvgCases.SelectedRows.Count == 0)
             {
                 MessageBox.Show("Please select a case to view details.");
                 return;
             }
 
-            //string caseId = dvgCases.SelectedRows[0].Cells["Case ID"].Value?.ToString() ?? "";
-
-            //MessageBox.Show("Selected Case ID: " + caseId);
-
             DataGridViewRow row = dvgCases.SelectedRows[0];
 
-            string caseId = row.Cells["Case ID"].Value?.ToString() ?? "";
-            string term = row.Cells["Term"].Value?.ToString() ?? "";
-            string assignment = row.Cells["Assignment"].Value?.ToString() ?? "";
-            string violation = row.Cells["Violation"].Value?.ToString() ?? "";
-            string date = row.Cells["Date"].Value?.ToString() ?? "";
+            if (int.TryParse(row.Cells["Case ID"].Value?.ToString(),
+                out int caseId))
+            {
+                using CreateCaseForm detailsForm =
+                    new CreateCaseForm(caseId, true);
 
-            CaseDetailsForm detailsForm = new CaseDetailsForm(caseId, term, assignment, date, violation);
-            detailsForm.ShowDialog();
+                detailsForm.ShowDialog();
+            }
+            else
+            {
+                MessageBox.Show("Invalid Case ID.");
+            }
         }
+
+
+        //private void btnViewDetails_Click(object sender, EventArgs e)
+        //{
+        //    if(dvgCases.SelectedRows.Count == 0)
+        //    {
+        //        MessageBox.Show("Please select a case to view details.");
+        //        return;
+        //    }
+
+        //    //string caseId = dvgCases.SelectedRows[0].Cells["Case ID"].Value?.ToString() ?? "";
+
+        //    //MessageBox.Show("Selected Case ID: " + caseId);
+
+        //    DataGridViewRow row = dvgCases.SelectedRows[0];
+
+        //    string caseId = row.Cells["Case ID"].Value?.ToString() ?? "";
+        //    string term = row.Cells["Term"].Value?.ToString() ?? "";
+        //    string assignment = row.Cells["Assignment"].Value?.ToString() ?? "";
+        //    string violation = row.Cells["Violation"].Value?.ToString() ?? "";
+        //    string date = row.Cells["Date"].Value?.ToString() ?? "";
+
+        //    CaseDetailsForm detailsForm = new CaseDetailsForm(caseId, term, assignment, date, violation);
+        //    detailsForm.ShowDialog();
+        //}
     }
 }

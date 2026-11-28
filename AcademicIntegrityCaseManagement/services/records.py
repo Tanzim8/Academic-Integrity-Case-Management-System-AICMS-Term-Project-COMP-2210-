@@ -465,6 +465,7 @@ def delete_ed_case(case_id, faculty_id):
         )
 
         cursor.execute(
+
         "DELETE FROM ed_case_reviews WHERE case_id = ?",
         (case_id,)
         )
@@ -629,6 +630,67 @@ def update_full_case(case_id, faculty_id,case_info):
                 case_info["faculty_followup_name"],
                 case_info["faculty_followup_signature"],
                 case_info["faculty_followup_date"],
+                case_id
+            )
+        )
+
+        connection.commit()
+        return True
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+def update_student_case(case_id, student_id, case_info):
+    connection = sqlite3.connect("data/cases.db")
+    cursor = connection.cursor()
+
+    try:
+        # Verify student ownership
+        cursor.execute(
+            """
+            SELECT case_id FROM ed_case_info
+            WHERE case_id = ? AND student_id = ?
+            """,
+            (case_id, student_id)
+        )
+
+        if cursor.fetchone() is None:
+            return False
+
+        # Update student acknowledgement
+        cursor.execute(
+            """
+            UPDATE ed_case_acknowledgements
+            SET student_acknowledgement_name = ?,
+                evidence_reviewed = ?,
+                mytru_email = ?,
+                student_signature = ?,
+                student_signature_date = ?
+            WHERE case_id = ?
+            """,
+            (
+                case_info["student_acknowledgement_name"],
+                case_info["evidence_reviewed"],
+                case_info["mytru_email"],
+                case_info["student_signature"],
+                case_info["student_signature_date"],
+                case_id
+            )
+        )
+
+        # Update student comments
+        cursor.execute(
+            """
+            UPDATE ed_case_comments
+            SET student_comments = ?
+            WHERE case_id = ?
+            """,
+            (
+                case_info["student_comments"],
                 case_id
             )
         )
