@@ -56,15 +56,7 @@ namespace AICMS_GUI
                 ProcessStartInfo psi = new ProcessStartInfo();
 
                 //psi.FileName = @"C:\Python314\python.exe";
-                string pythonPath = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "Programs", "Python", "Python314", "python.exe"
-                );
-
-                if (!File.Exists(pythonPath))
-                {
-                    pythonPath = @"C:\Python314\python.exe";
-                }
+                string pythonPath = "python";
 
                 psi.FileName = pythonPath;
 

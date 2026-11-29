@@ -63,16 +63,7 @@ namespace AICMS_GUI
                     )
                 );
 
-                string pythonPath = Path.Combine(
-                    Environment.GetFolderPath(
-                        Environment.SpecialFolder.LocalApplicationData),
-                    "Programs", "Python", "Python314", "python.exe"
-                );
-
-                if (!File.Exists(pythonPath))
-                {
-                    pythonPath = @"C:\Python314\python.exe";
-                }
+                string pythonPath = "python";
 
                 ProcessStartInfo psi = new ProcessStartInfo();
 
@@ -337,16 +328,7 @@ namespace AICMS_GUI
                     )
                 );
 
-                string pythonPath = Path.Combine(
-                    Environment.GetFolderPath(
-                        Environment.SpecialFolder.LocalApplicationData),
-                    "Programs", "Python", "Python314", "python.exe"
-                );
-
-                if (!File.Exists(pythonPath))
-                {
-                    pythonPath = @"C:\Python314\python.exe";
-                }
+                string pythonPath = "python";
 
                 ProcessStartInfo psi = new ProcessStartInfo();
 
