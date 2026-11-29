@@ -106,6 +106,7 @@ namespace AICMS_GUI
                         "..", "..", "..", "..", ".."
                     )
                 );
+
                 string pythonPath = Path.Combine(
                     Environment.GetFolderPath(
                         Environment.SpecialFolder.LocalApplicationData),
