@@ -96,12 +96,6 @@ namespace AICMS_GUI
                 );
 
                 string pythonPath = "python";
-                //// Locate Python on the university computer
-                //string pythonPath = Path.Combine(
-                //    Environment.GetFolderPath(
-                //        Environment.SpecialFolder.LocalApplicationData),
-                //    "Programs", "Python", "Python314", "python.exe"
-                //);
 
                 // Alternative path for personal desktop
                 if (!File.Exists(pythonPath))

@@ -90,11 +90,6 @@ namespace AICMS_GUI
 
                 using Process process = Process.Start(psi)!;
 
-                //string request = JsonSerializer.Serialize(new
-                //{
-                //    action = "admin_cases",
-                //    admin_id = adminId
-                //});
 
                 string request;
 

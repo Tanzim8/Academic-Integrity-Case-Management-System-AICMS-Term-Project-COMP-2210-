@@ -102,9 +102,10 @@
             tabFacultyComments.SuspendLayout();
             tabStudentComments.SuspendLayout();
             SuspendLayout();
-            // 
+
+
+
             // tabControl1
-            // 
             tabControl1.Controls.Add(tabFaculty);
             tabControl1.Controls.Add(tabStudent);
             tabControl1.Controls.Add(tabReview);
@@ -116,9 +117,13 @@
             tabControl1.SelectedIndex = 0;
             tabControl1.Size = new Size(940, 720);
             tabControl1.TabIndex = 0;
-            // 
+
+
+
             // tabFaculty
-            // 
+
+
+
             tabFaculty.AutoScroll = true;
             tabFaculty.BackColor = Color.White;
             tabFaculty.Controls.Add(lblTitle);
@@ -155,9 +160,10 @@
             tabFaculty.TabIndex = 0;
             tabFaculty.Text = "Faculty Report";
             tabFaculty.Click += tabFaculty_Click;
-            // 
+
+
+
             // lblTitle
-            // 
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblTitle.Location = new Point(25, 20);
@@ -165,9 +171,10 @@
             lblTitle.Size = new Size(353, 30);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Academic Integrity Policy ED 5-0";
-            // 
+
+
             // lblSubtitle
-            // 
+
             lblSubtitle.AutoSize = true;
             lblSubtitle.Font = new Font("Segoe UI", 11F);
             lblSubtitle.Location = new Point(25, 60);
@@ -175,38 +182,45 @@
             lblSubtitle.Size = new Size(326, 20);
             lblSubtitle.TabIndex = 1;
             lblSubtitle.Text = "Step One - To be completed by Faculty Member";
-            // 
+
+
             // lblStudentName
-            // 
+
             lblStudentName.AutoSize = true;
             lblStudentName.Location = new Point(25, 105);
             lblStudentName.Name = "lblStudentName";
             lblStudentName.Size = new Size(83, 15);
             lblStudentName.TabIndex = 2;
             lblStudentName.Text = "Student Name";
-            // 
+
+
             // txtStudentName
-            // 
+
             txtStudentName.Location = new Point(25, 130);
             txtStudentName.Name = "txtStudentName";
             txtStudentName.Size = new Size(260, 23);
             txtStudentName.TabIndex = 3;
-            // 
+            
+            
+            
+
             // lblStudentId
-            // 
             lblStudentId.AutoSize = true;
             lblStudentId.Location = new Point(320, 105);
             lblStudentId.Name = "lblStudentId";
             lblStudentId.Size = new Size(95, 15);
             lblStudentId.TabIndex = 4;
             lblStudentId.Text = "Student Number";
-            // 
+            
+            
             // txtStudentId
-            // 
             txtStudentId.Location = new Point(320, 130);
             txtStudentId.Name = "txtStudentId";
             txtStudentId.Size = new Size(260, 23);
             txtStudentId.TabIndex = 5;
+            
+            
+            
             // 
             // lblStudentEmail
             // 
