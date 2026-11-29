@@ -1,0 +1,6 @@
+1. ChatGPT - We have taken the help of chatGpt to assist us with the project. The project architecture, frontend-backend connection, debugging errors and resolving technical issues and Git and GitHub troubleshooting. 
+2. Password hashsing bcrypt - https://www.geeksforgeeks.org/python/hashing-passwords-in-python-with-bcrypt/
+3. Windows Forms Tutorial - https://zetcode.com/csharp/windowsforms/
+4. Python-C# connection - https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo?view=net-11.0&utm_source=chatgpt.com
+5. Requests from C# to Python - https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo.redirectstandardinput?view=net-11.0&utm_source=chatgpt.com
+6. Python JSON encoding/decoding - https://docs.python.org/3/library/json.html?utm_source=chatgpt.com
