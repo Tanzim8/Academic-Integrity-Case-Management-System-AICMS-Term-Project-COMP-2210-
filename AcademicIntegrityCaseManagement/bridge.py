@@ -2,7 +2,7 @@ import json
 import sys
 import sqlite3
 
-from services.records import (login_user, register_user, search_student_cases, search_faculty_cases, create_ed_case, get_full_case, update_full_case, delete_ed_case, update_student_case, search_cases)
+from services.records import (login_user, register_user, search_student_cases, search_faculty_cases, create_ed_case, get_full_case, update_full_case, delete_ed_case, update_student_case, search_cases, admin_get_all_cases, admin_search_cases, admin_delete_case, admin_get_all_users)
 
 def main():
 	try: 
@@ -192,6 +192,73 @@ def main():
 				"success": True,
 				"cases": cases
 			}
+
+		elif request.get("action") == "admin_cases":
+			admin_id = request.get("admin_id")
+
+			cases = admin_get_all_cases(admin_id)
+
+			if cases is not None:
+				response = {
+					"success": True,
+					"cases": cases
+				}
+			else:
+				response = {
+					"success": False,
+					"message": "Access denied. Admin privileges required."
+				}
+
+		elif request.get("action") == "admin_search_cases":
+			admin_id = request.get("admin_id")
+			field = request.get("field")
+			value = request.get("value")
+
+			cases = admin_search_cases(admin_id, field, value)
+
+			if cases is not None:
+				response = {
+					"success": True,
+					"cases": cases
+				}
+			else:
+				response = {
+					"success": False,
+					"message": "Access denied. Admin privileges required."
+				}
+
+		elif request.get("action") == "admin_delete_case":
+			admin_id = request.get("admin_id")
+			case_id = request.get("case_id")
+
+			deleted = admin_delete_case(admin_id, case_id)
+
+			if deleted:
+				response = {
+					"success": True,
+					"message": "Case deleted successfully."
+				}
+			else:
+				response = {
+					"success": False,
+					"message": "Access denied or case not found."
+				}
+
+		elif request.get("action") == "admin_get_users":
+			admin_id = request.get("admin_id")
+
+			users = admin_get_all_users(admin_id)
+
+			if users is not None:
+				response = {
+					"success": True,
+					"users": users
+				}
+			else:
+				response = {
+					"success": False,
+					"message": "Access denied. Admin privileges required."
+				}
 		else:
 			response = {
 				"success": False,
@@ -205,11 +272,6 @@ def main():
 			"message": "Unable to process request."
 		}
 
-	#except Exception as e: 
-			#response = {
-			#"success": False,
-			#"message": f"An error occurred: {str(e)}"
-		#}
 
 	print(json.dumps(response))
 

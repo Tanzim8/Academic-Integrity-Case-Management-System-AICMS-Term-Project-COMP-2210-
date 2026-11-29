@@ -146,6 +146,23 @@ namespace AICMS_GUI
                         }
 
                     }
+                    else if (role == "Admin")
+                    {
+                        using AdminDashboard dashboard =
+                            new AdminDashboard(userId, name);
+
+                        this.Hide();
+
+                        try
+                        {
+                            dashboard.ShowDialog();
+                        }
+                        finally
+                        {
+                            this.Show();
+                            txtPassword.Clear();
+                        }
+                    }
                     else
                     {
                         MessageBox.Show(

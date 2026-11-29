@@ -547,9 +547,18 @@ def get_full_case(case_id, user_id):
         ON ed_case_info.student_id = student.user_id
         LEFT JOIN users AS faculty
         ON ed_case_info.faculty_id = faculty.user_id
-                WHERE ed_case_info.case_id = ? AND(ed_case_info.faculty_id = ? OR ed_case_info.student_id = ?)
-        """, (case_id, user_id, user_id)
-    )
+        WHERE ed_case_info.case_id = ?
+        AND (
+            ed_case_info.faculty_id = ?
+            OR ed_case_info.student_id = ?
+            OR EXISTS (
+                SELECT 1 FROM users
+                WHERE user_id = ?
+                AND user_type = 'Admin'
+            )
+        )
+        """, (case_id, user_id, user_id, user_id)
+        )
     record = cursor.fetchone()
     connection.close()
     return dict(record) if record else None
@@ -744,6 +753,169 @@ def search_cases(faculty_id, field, value):
             """,
             (faculty_id, f"%{value}%")
         )
+
+        return cursor.fetchall()
+
+    finally:
+        connection.close()
+
+
+def is_admin(user_id):
+    connection = sqlite3.connect("data/cases.db")
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT user_id FROM users
+            WHERE user_id = ? AND user_type = 'Admin'
+        """, (user_id,))
+
+        return cursor.fetchone() is not None
+
+    finally:
+        connection.close()
+
+def admin_get_all_cases(admin_id):
+    if not is_admin(admin_id):
+        return None
+
+    connection = sqlite3.connect("data/cases.db")
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT
+                case_id,
+                student_id,
+                faculty_id,
+                term,
+                assignment_number,
+                ed_violation_description,
+                violation_date
+            FROM ed_case_info
+            ORDER BY case_id DESC
+        """)
+
+        return cursor.fetchall()
+
+    finally:
+        connection.close()
+
+
+def admin_search_cases(admin_id, field, value):
+    if not is_admin(admin_id):
+        return None
+
+    allowed_fields = {
+        "case_id": "ed_case_info.case_id",
+        "student_name": "student.name",
+        "student_id": "ed_case_info.student_id",
+        "faculty_name": "faculty.name"
+    }
+
+    if field not in allowed_fields:
+        return []
+
+    column = allowed_fields[field]
+
+    connection = sqlite3.connect("data/cases.db")
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(f"""
+            SELECT
+                ed_case_info.case_id,
+                ed_case_info.student_id,
+                ed_case_info.faculty_id,
+                ed_case_info.term,
+                ed_case_info.assignment_number,
+                ed_case_info.ed_violation_description,
+                ed_case_info.violation_date
+            FROM ed_case_info
+            LEFT JOIN users AS student
+                ON ed_case_info.student_id = student.user_id
+            LEFT JOIN users AS faculty
+                ON ed_case_info.faculty_id = faculty.user_id
+            WHERE {column} LIKE ?
+            ORDER BY ed_case_info.case_id DESC
+        """, (f"%{value}%",))
+
+        return cursor.fetchall()
+
+    finally:
+        connection.close()
+
+def admin_delete_case(admin_id, case_id):
+    if not is_admin(admin_id):
+        return False
+
+    connection = sqlite3.connect("data/cases.db")
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT case_id FROM ed_case_info
+            WHERE case_id = ?
+        """, (case_id,))
+
+        if cursor.fetchone() is None:
+            return False
+
+        cursor.execute("""
+            DELETE FROM ed_case_comments
+            WHERE case_id = ?
+        """, (case_id,))
+
+        cursor.execute("""
+            DELETE FROM ed_case_acknowledgements
+            WHERE case_id = ?
+        """, (case_id,))
+
+        cursor.execute("""
+            DELETE FROM ed_case_reviews
+            WHERE case_id = ?
+        """, (case_id,))
+
+        cursor.execute("""
+            DELETE FROM ed_case_info
+            WHERE case_id = ?
+        """, (case_id,))
+
+        connection.commit()
+        return True
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def admin_get_all_users(admin_id):
+    if not is_admin(admin_id):
+        return None
+
+    connection = sqlite3.connect("data/cases.db")
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT
+                user_id,
+                name,
+                email,
+                department,
+                user_type,
+                username
+            FROM users
+            ORDER BY user_type, name
+        """)
 
         return cursor.fetchall()
 
