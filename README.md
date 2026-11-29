@@ -81,6 +81,13 @@ How to run:
 3. Open a terminal inside the AcademicIntegrityCaseManagement directory.
 4. Install the required Python dependency using python -m pip install bcrypt.
 5. Create the data directory and initialize the database.
+5.1. Install Python 3.14 (enable Add Python to PATH) and Visual Studio with .NET desktop development workload.
+5.2. 5. Create the data directory and initialize the database using the following commands:
+
+   New-Item -ItemType Directory -Force data
+
+   python -c "from services.records import initialize_database; initialize_database()"
+
 6. Run python create_admin.py to create an administrator account.
 7. Open AICMS_GUI/AICMS_GUI.sln in Visual Studio.
 8. Press F5 to launch the application.
