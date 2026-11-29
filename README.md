@@ -1,14 +1,15 @@
 # Academic-Integrity-Case-Management-System-AICMS-Term-Project-COMP-2210-
 ACIMS is the term project I have built with my partner for COMP 2210 course in Thompson Rivers University. 
 
-So far We have managed to complete he part - 1 the backend part of the project using python and sqlite3. 
 
 This application is mainly designed to manage academic integrity case records based on Academic INtegrity Case Report form. This app allows user to create, search, see, update, delete case records using a command line interface.
 
 Techologies used - 
 1. Python - App logic and user interaction
-2. SQLite3 - Database for storing case records
-3. Command-Line Interface(CLI) - Menu-based user interaction
+2. C# Windows Forms - GUI
+3. SQLite3 - Database for storing case records
+4. JSON - Communication between Python and C# GUI
+5. Git and GitHub - Version control and project management
 
 Features: 
 1. Create Case
@@ -18,8 +19,48 @@ Features:
 5. Delete Cases (Deleting cases based on unique record id)
 6. Input validation (Ensures user inputs the right values in the right fields)
 
+
+Features: 
+
+Faculty
+1. Create Case
+2. Search Cases by ID, student name, student number or faculty name
+3. View, update and delete assigned cases
+4. Add faculty comments and follow-up information.
+
+Student
+1. View assigned cases
+2. Review case details
+3. Submit student acknowledgment and response
+4. Add and update student comments
+
+Admin
+1. View all cases
+2. Search cases by ID, student name, student number or faculty name, view case details
+3. Delete cases
+4. View all registered users and their roles
+
+General Features:
+1. User registration and login
+2. Role-based access control (Faculty, Student, Admin)
+3. Input validation and error handling
+4. Password hashing(bcrypt)
+5. Persistent database storage (SQLite)
+
+System Architecture:
+
+1. Front-end: C# Windows Forms GUI
+2. Back-end: Python, connected to frontend through bridge.py
+3. Database: SQLite3 for storing case records and user information
+
+
+
 Database: 
-This app uses SQLite to store records and the informations are saved in data/cases.db
+1. Users
+2. ed_case_info
+3. ed_case_comments
+4. ed_case_acknowledgment
+5. ed_case_review
 
 Project Structure: 
 
@@ -35,38 +76,20 @@ AcademicIntegrityCaseManagement/
 └── README.md
 
 How to run: 
-1. Python 3.10 or later installed
-2. Open a terminal in the projects root directory
-3. Run the following command: python3 main.py
-4. The app will show 6 options
-5. Select an option and follow instructions in the terminal
+1. Install Python 3.14 and Visual Studio with .NET desktop development workload.
+2. Clone the repository to your local machine.
+3. Open a terminal inside the AcademicIntegrityCaseManagement directory.
+4. Install the required Python dependency using python -m pip install bcrypt.
+5. Create the data directory and initialize the database.
+6. Run python create_admin.py to create an administrator account.
+7. Open AICMS_GUI/AICMS_GUI.sln in Visual Studio.
+8. Press F5 to launch the application.
 
-Note: The data directory must exist before running the application. The database table is initialized automatically if it does not already exist.
-
-App Functions: 
-
-The database operations are implemented in services/records.py:
-
-initialize_database()
-
-create_case(case_info)
-
-search_case(field, value)
-
-display_all_cases()
-
-update_case(record_id, field, new_value)
-
-delete_case(record_id)
-
-The main.py file handles user input, menu navigation, and interaction with the database functions.
 
 Course Info: 
 Course: COMP 2210 - Programming Methods
 Institution: Thompson River University
 Project: Academic Integrity Case Management System
-Submission: Part 1
-Date: November 4, 2026
 
 Contributers: Group 13
 1. M. Tanzim Rahman
