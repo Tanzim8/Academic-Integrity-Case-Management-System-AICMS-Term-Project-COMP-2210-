@@ -173,7 +173,7 @@ namespace AICMS_GUI
                 out int caseId))
             {
                 using CreateCaseForm detailsForm =
-                    new CreateCaseForm(caseId, true);
+                    new CreateCaseForm(caseId, true, studentId, true);
 
                 detailsForm.ShowDialog();
             }

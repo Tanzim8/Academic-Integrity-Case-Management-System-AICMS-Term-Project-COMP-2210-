@@ -217,7 +217,7 @@ namespace AICMS_GUI
 
                 if(int.TryParse(row.Cells[0].Value.ToString(), out int caseId))
                 {
-                    using CreateCaseForm detailsForm = new CreateCaseForm(caseId, true);
+                    using CreateCaseForm detailsForm = new CreateCaseForm(caseId, true, facultyId);
 
                     detailsForm.ShowDialog();
                 }
