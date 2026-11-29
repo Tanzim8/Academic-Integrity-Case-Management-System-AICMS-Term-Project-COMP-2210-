@@ -45,28 +45,6 @@ namespace AICMS_GUI
             txtFacultyName.ReadOnly = true;
         }
 
-        //public CreateCaseForm(int caseId, bool isReadOnly, string userId=" ", bool isStudent=false)
-        //    : this()
-        //{
-        //    currentCaseId = caseId;
-        //    facultyId = userId;
-
-        //    currentMode = isReadOnly ? FormMode.View : FormMode.Update;
-
-        //    if (currentMode == FormMode.View)
-        //    {
-        //        this.Text = "View Case Details";
-        //        btnSaveCase.Visible = false;
-        //        btnCancel.Text = "Close";
-        //    }
-        //    else
-        //    {
-        //        this.Text = "Update Case Details";
-        //        btnSaveCase.Text = "Update Case";
-
-        //    }
-        //    this.Load += async (sender, e) => await LoadCaseDetails();
-        //}
 
         public CreateCaseForm(
             int caseId,
@@ -114,7 +92,10 @@ namespace AICMS_GUI
             string request = JsonSerializer.Serialize(new
             {
                 action = "get_case_details",
-                case_id = currentCaseId
+                case_id = currentCaseId,
+                user_id = !string.IsNullOrEmpty(studentId)
+                    ? studentId
+                    : facultyId
             });
 
             try
@@ -173,33 +154,26 @@ namespace AICMS_GUI
                 bool success = result.RootElement
                     .GetProperty("success").GetBoolean();
 
-                //if (success)
-                //{
-                //    JsonElement caseDetails = result.RootElement
-                //        .GetProperty("case_details");
-
-                //    MessageBox.Show(caseDetails.ToString());
-                //}
                 if (success)
                 {
                     JsonElement caseDetails = result.RootElement
                         .GetProperty("case_details");
 
                     PopulateCaseDetails(caseDetails);
+
                     if (currentMode == FormMode.View)
                     {
                         SetReadOnlyMode(this);
-                    }else if(currentMode == FormMode.Update)
+                    }
+                    else if (currentMode == FormMode.Update)
                     {
                         ConfigureUpdateMode();
                         btnSaveCase.Enabled = true;
-                    }else if(currentMode == FormMode.Update)
+                    }
+                    else if (currentMode == FormMode.StudentUpdate)
                     {
                         ConfigureStudentUpdateMode();
                         btnSaveCase.Enabled = true;
-                    }else if(currentMode == FormMode.StudentUpdate)
-                    {
-                        ConfigureStudentUpdateMode();
                     }
                 }
                 else

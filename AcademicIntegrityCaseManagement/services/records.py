@@ -507,7 +507,7 @@ def search_faculty_cases(faculty_id):
     connection.close()
     return records
 
-def get_full_case(case_id):
+def get_full_case(case_id, user_id):
     connection = sqlite3.connect("data/cases.db")
     connection.row_factory = sqlite3.Row  # This allows us to access columns by name
     cursor = connection.cursor()
@@ -547,8 +547,8 @@ def get_full_case(case_id):
         ON ed_case_info.student_id = student.user_id
         LEFT JOIN users AS faculty
         ON ed_case_info.faculty_id = faculty.user_id
-                WHERE ed_case_info.case_id = ?
-        """, (case_id,)
+                WHERE ed_case_info.case_id = ? AND(ed_case_info.faculty_id = ? OR ed_case_info.student_id = ?)
+        """, (case_id, user_id, user_id)
     )
     record = cursor.fetchone()
     connection.close()

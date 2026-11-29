@@ -121,7 +121,8 @@ def main():
 				}
 		elif request.get("action") == "get_case_details":
 			case_id = request.get("case_id")
-			case_details = get_full_case(case_id)
+			user_id = request.get("user_id")
+			case_details = get_full_case(case_id, user_id)
 			if case_details:
 				response = {
 					"success": True,
