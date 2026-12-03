@@ -68,9 +68,10 @@ Project Structure:
 
 How to run: 
 1. Install Python 3.14 and Visual Studio with .NET desktop development workload.
-2. Clone the repository to your local machine.
+2. Clone the repository to your local machine or extract the submitted ZIP file..
 3. Open a terminal inside the AcademicIntegrityCaseManagement directory.
 4. Install the required Python dependency using python -m pip install bcrypt.
+4.1. Python must be added to PATH during installation and that .NET 8 is required.
 5. Create the data directory and initialize the database.
 5.1. Install Python 3.14 (enable Add Python to PATH) and Visual Studio with .NET desktop development workload.
 5.2. 5. Create the data directory and initialize the database using the following commands:
@@ -90,7 +91,7 @@ Institution: Thompson River University
 Project: Academic Integrity Case Management System
 
 Contributers: Group 13
-1. M. Tanzim Rahman
+1. M Tanzim Rahman 
    ID - T00716893
    Tru Email - t00716893@mytru.ca
 2. Sapnil Shuva
