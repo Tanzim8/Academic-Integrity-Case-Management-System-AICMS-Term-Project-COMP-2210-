@@ -64,16 +64,7 @@ Database:
 
 Project Structure: 
 
-AcademicIntegrityCaseManagement/
-├── main.py
-├── services/
-│   ├── __init__.py
-│   └── records.py
-├── data/
-│   └── cases.db
-├── assets/
-│   └── case_report_template.pdf
-└── README.md
+![Project Structure](AcademicIntegrityCaseManagement/assets/project_structure.png)
 
 How to run: 
 1. Install Python 3.14 and Visual Studio with .NET desktop development workload.
