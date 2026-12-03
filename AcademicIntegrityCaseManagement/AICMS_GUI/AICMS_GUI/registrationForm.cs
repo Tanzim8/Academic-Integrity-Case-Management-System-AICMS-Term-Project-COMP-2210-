@@ -97,17 +97,6 @@ namespace AICMS_GUI
 
                 string pythonPath = "python";
 
-                // Alternative path for personal desktop
-                if (!File.Exists(pythonPath))
-                {
-                    pythonPath = @"C:\Python314\python.exe";
-                }
-
-                if (!File.Exists(pythonPath))
-                {
-                    MessageBox.Show("Python executable was not found.");
-                    return;
-                }
 
                 if (!File.Exists(Path.Combine(backendPath, "bridge.py")))
                 {
